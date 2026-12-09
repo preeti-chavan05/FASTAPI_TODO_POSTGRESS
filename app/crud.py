@@ -69,9 +69,25 @@ def update_task(db: Session, task_id: int, new_task, current_user):
 
     return db_task
 
+def filter_tasks(db: Session, user_id: int, priority=None, status=None):
+
+    query = db.query(models.Task).filter(
+        models.Task.user_id == user_id
+    )
+
+    if priority:
+        query = query.filter(models.Task.priority == priority)
+
+    if status:
+        query = query.filter(models.Task.status == status)
+
+    return query.all()
+
 
 def delete_task(db: Session, task_id: int, current_user):
-    task = db.query(models.Task).filter(models.Task.id == task_id).first()
+    task = db.query(models.Task).filter(
+        models.Task.id == task_id
+    ).first()
 
     if not task:
         return None
@@ -81,12 +97,13 @@ def delete_task(db: Session, task_id: int, current_user):
         db.commit()
         return task
 
-    if task.assigned_by_admin:
-        return None
+    if task.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to delete this task"
+        )
 
-    if task.user_id == current_user.id:
-        db.delete(task)
-        db.commit()
-        return task
+    db.delete(task)
+    db.commit()
 
-    return None
+    return task

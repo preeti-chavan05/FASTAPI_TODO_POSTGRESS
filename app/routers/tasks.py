@@ -29,7 +29,12 @@ def get_tasks(db: Session = Depends(get_db), user=Depends(get_current_user)):
     return crud.get_tasks(db, user)
 
 @router.get("/filter", response_model=list[schemas.TaskOut])
-def filter_tasks(priority: str = None, status: str = None, db: Session = Depends(get_db), user=Depends(get_current_user)):
+def filter_tasks(
+    priority: str = None,
+    status: str = None,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user)
+):
     return crud.filter_tasks(db, user.id, priority, status)
 
 
@@ -62,7 +67,7 @@ def update_task(
 
 @router.delete("/{task_id}")
 def delete_task(task_id: int, db: Session = Depends(get_db), user=Depends(get_current_user)):
-    deleted = crud.delete_task(db, task_id, user.id)
+    deleted = crud.delete_task(db, task_id, user)
     if not deleted:
         raise HTTPException(status_code=404, detail="Task not found")
     return {"message": "Task deleted successfully"}
