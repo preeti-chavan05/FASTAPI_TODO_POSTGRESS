@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app import models, schemas
 from app.auth import hash_password, verify_password
